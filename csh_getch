@@ -1,0 +1,37 @@
+#!/bin/csh -f
+# sample file for a C-shell script file
+
+#!/bin/csh -f
+# getchar.csh -- emulate getchar() in csh by reading one ASCII character (1 byte) without Enter
+# Usage: chmod +x getchar.csh; ./getchar.csh
+
+# Save current terminal settings
+set OLD_STTY = `stty -g`
+
+# Restore and exit on interrupt (Ctrl-C)
+onintr restore_and_exit
+
+# Disable echo and canonical (line) mode
+stty -echo -icanon min 1 time 0
+
+# Prompt (no newline)
+/bin/echo -n "Press one key: "
+
+# Read exactly 1 byte from the controlling tty using head
+set CH = `head -c 1 < /dev/tty`
+
+# Restore terminal settings
+restore_and_exit:
+stty $OLD_STTY
+
+# newline for readability
+/bin/echo
+
+if ("$CH" == "") then
+    /bin/echo "No input (EOF or error)"
+        exit 1
+	  endif
+
+	  /bin/echo "You typed: $CH"
+	  exit 0
+
